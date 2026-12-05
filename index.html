@@ -105,6 +105,30 @@
   .hidden{display:none}
   a{color:var(--accent)}
   .src{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;background:#f0f1f3;color:var(--sub)}
+  /* v2: 저장 미리보기, 더 적기, 한 화면 레시피 보기 */
+  .preview{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+  .pv-thumb{position:relative;width:100%;aspect-ratio:16/9;background:#eef0f2 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:14px}
+  .pv-thumb.noimg{aspect-ratio:auto;height:72px}
+  .pv-badge{position:absolute;left:10px;top:10px;background:rgba(255,255,255,.95);color:var(--accent);font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px}
+  .pv-body{padding:12px}
+  .pv-title{font-size:17px;font-weight:700;line-height:1.4;word-break:break-word}
+  .more-toggle{display:block;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:14px 0 2px;color:var(--sub);font-size:14px;cursor:pointer;text-align:left}
+  .rv-thumb{position:relative;width:100%;height:130px;border-radius:12px;background:#eef0f2 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:14px}
+  .rv-nav{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.95);color:var(--ink);font-size:22px;line-height:1;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+  .rv-nav.prev{left:8px}
+  .rv-nav.next{right:8px}
+  .rv-count{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px}
+  .rv-reason{display:inline-block;background:var(--accent-weak);color:var(--accent);font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;margin-top:12px}
+  .rv-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-top:8px}
+  .rv-head h2{margin:0;font-size:18px;line-height:1.4;word-break:break-word}
+  .rv-edit{border:0;background:none;color:var(--accent);font-weight:700;font-size:13px;padding:4px 0 4px 8px;cursor:pointer;flex:none}
+  .rv-label{font-size:12px;font-weight:700;color:var(--sub);margin:12px 0 6px}
+  .rv-text{white-space:pre-wrap;font-size:14px;line-height:1.6;margin:0}
+  .rv-empty{color:var(--sub);font-size:13px;margin-top:12px;line-height:1.6}
+  .rv-chips .chip{cursor:default}
+  .rv-actions{display:flex;gap:8px}
+  .rv-actions .btn{flex:1}
+  .rv-actions a.btn{flex:none;width:auto;text-decoration:none}
 </style>
 </head>
 <body>
@@ -127,7 +151,7 @@
 
     <!-- 저장하기 -->
     <section id="view-add" class="stack hidden">
-      <div class="hint" id="howto">인스타·유튜브에서 레시피 게시물의 <b>공유 → 링크 복사</b>를 누른 뒤, 아래 <b>붙여넣기</b>를 누르면 돼요.</div>
+      <div class="hint" id="howto">인스타·유튜브에서 본 레시피를 모아 두는 곳이에요. 게시물의 <b>공유 → 링크 복사</b>를 누른 뒤 아래 <b>붙여넣기</b>를 누르면 돼요.</div>
       <div class="card stack">
         <div>
           <label for="f-url">레시피 링크 (인스타그램, 유튜브 등)</label>
@@ -136,25 +160,36 @@
             <button class="btn ghost" id="pasteBtn" type="button">붙여넣기</button>
           </div>
         </div>
-        <div>
-          <label for="f-title">이름</label>
-          <input type="text" id="f-title" placeholder="예: 연어 크림치즈 오픈샌드위치" maxlength="60">
+        <div class="preview hidden" id="preview">
+          <div class="pv-thumb" id="pvThumb"></div>
+          <div class="pv-body"><div class="pv-title" id="pvTitle"></div><div class="meta" id="pvMeta"></div></div>
         </div>
-        <div>
-          <label for="f-photo">사진 (캡처나 음식 사진, 링크가 없을 때)</label>
-          <div class="photo-pick">
-            <label class="btn ghost small" style="margin:0" for="f-photo">사진 고르기</label>
-            <span class="name" id="photoName">선택 안 함</span>
-            <input type="file" id="f-photo" accept="image/*" class="hidden">
+        <button class="more-toggle" id="moreToggle" type="button" aria-expanded="false">＋ 재료, 조리 순서 적기 (선택)</button>
+        <div class="stack hidden" id="moreFields">
+          <div>
+            <label for="f-title">이름</label>
+            <input type="text" id="f-title" placeholder="비워 두면 영상 제목으로 저장돼요" maxlength="80">
           </div>
-        </div>
-        <div>
-          <label for="f-tags">재료나 태그 (쉼표로 구분)</label>
-          <input type="text" id="f-tags" placeholder="예: 연어, 빵, 10분">
-        </div>
-        <div>
-          <label for="f-memo">메모</label>
-          <textarea id="f-memo" placeholder="양, 바꿔 넣을 재료 등"></textarea>
+          <div>
+            <label for="f-tags">재료 (쉼표로 구분)</label>
+            <input type="text" id="f-tags" placeholder="예: 연어, 빵, 크림치즈">
+          </div>
+          <div>
+            <label for="f-steps">조리 순서</label>
+            <textarea id="f-steps" placeholder="1. 빵 굽기&#10;2. 크림치즈 바르기"></textarea>
+          </div>
+          <div>
+            <label for="f-memo">메모</label>
+            <textarea id="f-memo" placeholder="양, 바꿔 넣을 재료 등"></textarea>
+          </div>
+          <div>
+            <label for="f-photo">사진 (캡처나 음식 사진, 링크가 없을 때)</label>
+            <div class="photo-pick">
+              <label class="btn ghost small" style="margin:0" for="f-photo">사진 고르기</label>
+              <span class="name" id="photoName">선택 안 함</span>
+              <input type="file" id="f-photo" accept="image/*" class="hidden">
+            </div>
+          </div>
         </div>
         <button class="btn" id="saveBtn">레시피북에 저장</button>
       </div>
@@ -218,6 +253,7 @@
   function track(name, params){
     params = params || {};
     params.recipe_count = recipes.length;
+    params.app_version = 2;
     if (!window.IS_ME) { try { gtag("event", name, params); } catch(e){} }
     if (window.console) console.log("[track]", name, params);
   }
@@ -233,6 +269,28 @@
     return "other";
   }
   var SRC_LABEL = { instagram:"인스타", youtube:"유튜브", other:"링크", photo:"사진" };
+  function byId(id){ return recipes.filter(function(x){ return x.id === id; })[0]; }
+  function parseTags(s){ return String(s||"").split(/[,，]/).map(function(t){ return t.trim(); }).filter(Boolean).slice(0,12); }
+  function thumbStyle(r){
+    if (r.photo) return 'background-image:url('+r.photo+')';
+    if (r.thumb && /^https:\/\/[^\s"'()<>]+$/.test(r.thumb)) return 'background-image:url(&quot;'+esc(r.thumb)+'&quot;)';
+    return '';
+  }
+  function hasContent(r){ return !!((r.tags && r.tags.length) || r.steps); }
+  // 재료, 조리 순서, 메모를 한 화면에 (추천 화면과 상세가 같이 쓴다)
+  function recipeBody(r){
+    var h = '';
+    if (r.tags && r.tags.length) h += '<div class="rv-label">재료</div><div class="chips rv-chips">'+r.tags.map(function(t){ return '<span class="chip">'+esc(t)+'</span>'; }).join("")+'</div>';
+    if (r.steps) h += '<div class="rv-label">조리 순서</div><p class="rv-text">'+esc(r.steps)+'</p>';
+    if (r.memo) h += '<div class="rv-label">메모</div><p class="rv-text">'+esc(r.memo)+'</p>';
+    if (!h) h = '<div class="rv-empty">재료와 순서를 적어 두면 요리할 때 여기서 바로 볼 수 있어요. <b>수정</b>을 눌러 채워 보세요.</div>';
+    return h;
+  }
+  function linkLabel(r){ return r.source === "youtube" ? "원래 영상" : "원래 링크"; }
+  function trackLink(r, from){
+    track("recipe_link_clicked", { recipe_id: r.id, source: r.source, from: from, has_content: hasContent(r) });
+    if (!hasContent(r)) track("link_clicked_empty", { source: r.source, from: from });
+  }
   function daysSince(ts){ return ts ? Math.floor((Date.now()-ts)/86400000) : null; }
   function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(function(){t.classList.remove("show");},1800); }
   function shrinkImage(file, cb){
@@ -254,7 +312,7 @@
 
   // ---------- 화면 전환 ----------
   var current = "pick";
-  var TITLES = { pick:["오늘 뭐 먹지","저장해 둔 레시피 중에서 골라 드려요"], book:["내 레시피북","저장한 레시피를 모아 봐요"], add:["레시피 저장","링크나 사진으로 남겨 두세요"] };
+  var TITLES = { pick:["오늘 뭐 먹지","저장해 둔 레시피 중에서 골라 드려요"], book:["내 레시피북","저장한 레시피를 모아 봐요"], add:["레시피 저장","링크 하나만 붙여넣으면 돼요"] };
   function show(view){
     current = view;
     ["pick","book","add"].forEach(function(v){ $("view-"+v).classList.toggle("hidden", v!==view); });
@@ -262,49 +320,82 @@
       if (b.dataset.view===view) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current");
     });
     $("title").textContent = TITLES[view][0]; $("subtitle").textContent = TITLES[view][1];
-    if (view==="pick") renderPick();
+    if (view==="pick") renderPick(true);
     if (view==="book") renderBook();
     track("screen_view_custom", { screen: view });
   }
   document.querySelectorAll("nav.tabs button").forEach(function(b){ b.addEventListener("click", function(){ show(b.dataset.view); }); });
 
   // ---------- 오늘 뭐 먹지 ----------
-  var skipped = [];
   function score(r){
     // 오래 안 해 먹은 것, 덜 해 먹은 것을 먼저
     var d = daysSince(r.lastCooked); var gap = d==null ? 30 : Math.min(d,30);
     return gap*2 - (r.cooked||0)*3 + Math.random()*10;
   }
-  function choose(){
-    var pool = recipes.filter(function(r){ return skipped.indexOf(r.id) < 0; });
-    if (!pool.length) { skipped = []; pool = recipes.slice(); }
-    pool.sort(function(a,b){ return score(b)-score(a); });
-    return pool[0];
+  var pickOrder = [], pickIdx = 0, pickChosen = null, skipCount = 0, lastShown = null;
+  function buildOrder(){
+    var sc = {}; recipes.forEach(function(r){ sc[r.id] = score(r); });
+    pickOrder = recipes.map(function(r){ return r.id; }).sort(function(a,b){ return sc[b]-sc[a]; });
+    pickIdx = 0; lastShown = null;
   }
-  var currentPick = null;
-  function renderPick(){
+  function reasonOf(r){
+    var d = daysSince(r.lastCooked);
+    if (!r.cooked) return "아직 안 해 먹었어요";
+    if (d!=null && d>=7) return d+"일 동안 안 해 먹었어요";
+    return "해 먹은 횟수 "+r.cooked+"번";
+  }
+  function markCooked(r, from){
+    r.cooked = (r.cooked||0)+1; r.lastCooked = Date.now(); save(recipes);
+    var pc = pendingCook(), viaRec = pc && pc.id === r.id;
+    if (viaRec) clearPending();
+    track("cooked_marked", { recipe_id: r.id, from: viaRec && from !== "recommend" ? "recommend_later" : from, cooked_total: r.cooked });
+  }
+  // v2: 재료, 조리 순서, 메모를 추천 화면에서 바로 보여 주고 좌우로 넘긴다
+  function renderPick(rebuild){
     var el = $("view-pick");
     if (!recipes.length){
       el.innerHTML = '<div class="card empty">아직 저장한 레시피가 없어요.<br>인스타나 유튜브에서 본 레시피를 먼저 저장해 주세요.<div style="margin-top:16px"><button class="btn" id="goAdd">첫 레시피 저장하기</button></div></div>';
       $("goAdd").onclick = function(){ show("add"); };
       return;
     }
-    currentPick = choose();
-    var r = currentPick, d = daysSince(r.lastCooked);
+    var stale = pickOrder.length !== recipes.length || pickOrder.some(function(id){ return !byId(id); });
+    if (rebuild || stale) buildOrder();
+    var n = pickOrder.length, r = byId(pickOrder[pickIdx]), st = thumbStyle(r), chosen = pickChosen === r.id;
     el.innerHTML =
-      '<div class="card pick">' +
-        '<div class="thumb" style="'+(r.photo?'background-image:url('+r.photo+')':'height:88px')+'">'+(r.photo?'':esc(SRC_LABEL[r.source])+' 레시피')+'</div>' +
-        '<h2>'+esc(r.title)+'</h2>' +
-        '<div class="meta">'+(r.cooked? '해 먹은 횟수 '+r.cooked+'번' : '아직 안 해 먹었어요')+(d!=null? ' · 마지막 '+d+'일 전':'')+'</div>' +
-        (r.tags&&r.tags.length? '<div class="chips" style="justify-content:center;margin-top:10px">'+r.tags.map(function(t){return '<span class="chip">'+esc(t)+'</span>';}).join("")+'</div>' : '') +
+      '<div class="card">' +
+        '<div class="rv-thumb" style="'+(st || 'height:88px')+'">'+(st ? '' : esc(SRC_LABEL[r.source])+' 레시피') +
+          (n>1 ? '<button class="rv-nav prev" id="prevBtn" type="button" aria-label="이전 레시피">‹</button>' +
+                 '<button class="rv-nav next" id="nextBtn" type="button" aria-label="다음 레시피">›</button>' +
+                 '<span class="rv-count">'+(pickIdx+1)+' / '+n+'</span>' : '') +
+        '</div>' +
+        '<span class="rv-reason">'+esc(reasonOf(r))+'</span>' +
+        '<div class="rv-head"><h2>'+esc(r.title)+'</h2><button class="rv-edit" id="pickEdit" type="button">수정</button></div>' +
+        recipeBody(r) +
       '</div>' +
-      '<button class="btn" id="acceptBtn">이걸로 할게요</button>' +
-      '<button class="btn ghost" id="skipBtn">다른 거 볼래요</button>';
+      '<div class="rv-actions">' +
+        (chosen ? '<button class="btn" id="pickCooked" type="button">해 먹었어요</button>'
+                : '<button class="btn" id="acceptBtn" type="button">이걸로 할게요</button>') +
+        (r.url ? '<a class="btn ghost" id="pickLink" href="'+esc(r.url)+'" target="_blank" rel="noopener">'+linkLabel(r)+'</a>' : '') +
+      '</div>' +
+      (chosen ? '<div class="meta" style="text-align:center">골랐어요. 다 해 먹으면 눌러 주세요.</div>' : '');
     renderCheckin(el);
-    if (!flag("feedback") && !fbDismissed && recipes.length >= 3 && daysSince(firstOpen()) >= 2) renderFeedback(el);
-    track("recommend_shown", { recipe_id: r.id, source: r.source });
-    $("acceptBtn").onclick = function(){ track("recommend_accepted", { recipe_id: r.id, skips_before: skipped.length }); setFlag("pendingCook", JSON.stringify({ id: r.id, at: Date.now() })); skipped = []; openDetail(r.id, "recommend"); };
-    $("skipBtn").onclick = function(){ track("recommend_skipped", { recipe_id: r.id }); skipped.push(r.id); renderPick(); };
+    if (!flag("feedback") && !fbDismissed && recipes.length >= 3 && daysSince(firstOpen()) >= 2) renderFeedback(el, FB_USE);
+    if (lastShown !== r.id) { lastShown = r.id; track("recommend_shown", { recipe_id: r.id, source: r.source, has_content: hasContent(r) }); }
+    function move(step){
+      track("recommend_skipped", { recipe_id: r.id, dir: step>0 ? "next" : "prev" });
+      skipCount++; pickIdx = (pickIdx + step + n) % n; renderPick();
+    }
+    if ($("nextBtn")) { $("nextBtn").onclick = function(){ move(1); }; $("prevBtn").onclick = function(){ move(-1); }; }
+    if ($("acceptBtn")) $("acceptBtn").onclick = function(){
+      track("recommend_accepted", { recipe_id: r.id, skips_before: skipCount });
+      // v1에서는 여기서 상세가 열렸다. 지표를 이어 보려고 같은 이벤트를 남긴다
+      track("recipe_opened", { recipe_id: r.id, from: "recommend", source: r.source });
+      setFlag("pendingCook", JSON.stringify({ id: r.id, at: Date.now() }));
+      skipCount = 0; pickChosen = r.id; toast("좋아요, 맛있게 해 드세요"); renderPick();
+    };
+    if ($("pickCooked")) $("pickCooked").onclick = function(){ markCooked(r, "recommend"); pickChosen = null; toast("기록했어요"); renderPick(); };
+    if ($("pickLink")) $("pickLink").onclick = function(){ trackLink(r, "recommend"); };
+    $("pickEdit").onclick = function(){ openEdit(r.id, "recommend"); };
   }
 
   // ---------- 추천받은 메뉴, 해 먹었는지 다음에 열 때 묻기 ----------
@@ -336,34 +427,42 @@
   }
 
   // ---------- 한 번만 묻는 만족도 ----------
-  var fbDismissed = false;
-  var REASONS = ["저장이 편해요","추천이 도움돼요","모아 보기 좋아요","아직 잘 모르겠어요","불편한 게 있어요"];
-  function renderFeedback(el){
+  var fbDismissed = false, fbSaveDismissed = false;
+  var FB_USE = { flag: "feedback", when: "after_days", q: "레시피북, 며칠 써 보니 어때요?",
+                 reasons: ["저장이 편해요","추천이 도움돼요","모아 보기 좋아요","아직 잘 모르겠어요","불편한 게 있어요"] };
+  // v2: 저장 직후에 한 번 묻는다 (v1은 3개 이상 저장 + 2일 뒤라 아무도 못 봤다)
+  var FB_SAVE = { flag: "feedbackSave", when: "after_save", q: "방금 저장, 어땠어요?",
+                  reasons: ["금방 끝났어요","적을 게 많았어요","링크 복사가 번거로워요","아직 잘 모르겠어요"] };
+  function renderFeedback(el, cfg, before){
     var box = document.createElement("div");
-    box.className = "card stack"; box.id = "feedbackCard";
-    box.innerHTML = '<div><b>레시피북, 며칠 써 보니 어때요?</b></div>' +
-      '<div class="stars" id="fbScore">' + [1,2,3,4,5].map(function(n){ return '<button type="button" data-v="'+n+'" aria-pressed="false">'+n+'</button>'; }).join("") + '</div>' +
+    box.className = "card stack"; box.id = "fb-" + cfg.flag;
+    box.innerHTML = '<div><b>'+esc(cfg.q)+'</b></div>' +
+      '<div class="stars fb-score">' + [1,2,3,4,5].map(function(n){ return '<button type="button" data-v="'+n+'" aria-pressed="false">'+n+'</button>'; }).join("") + '</div>' +
       '<div class="meta" style="display:flex;justify-content:space-between"><span>별로예요</span><span>아주 좋아요</span></div>' +
-      '<div class="chips hidden" id="fbReason">' + REASONS.map(function(t){ return '<button type="button" class="chip" data-r="'+esc(t)+'">'+esc(t)+'</button>'; }).join("") + '</div>' +
-      '<button class="btn ghost small" type="button" id="fbLater">다음에</button>';
-    el.appendChild(box);
+      '<div class="chips hidden fb-reason">' + cfg.reasons.map(function(t){ return '<button type="button" class="chip" data-r="'+esc(t)+'">'+esc(t)+'</button>'; }).join("") + '</div>' +
+      '<button class="btn ghost small fb-later" type="button">다음에</button>';
+    if (before) el.insertBefore(box, before); else el.appendChild(box);
     var score = 0;
-    box.querySelectorAll("#fbScore button").forEach(function(b){ b.onclick = function(){
+    box.querySelectorAll(".fb-score button").forEach(function(b){ b.onclick = function(){
       score = Number(b.dataset.v);
-      box.querySelectorAll("#fbScore button").forEach(function(x){ x.setAttribute("aria-pressed", String(x===b)); });
-      $("fbReason").classList.remove("hidden");
+      box.querySelectorAll(".fb-score button").forEach(function(x){ x.setAttribute("aria-pressed", String(x===b)); });
+      box.querySelector(".fb-reason").classList.remove("hidden");
     }; });
-    box.querySelectorAll("#fbReason button").forEach(function(b){ b.onclick = function(){
-      setFlag("feedback");
-      track("feedback_given", { score: score, reason: b.dataset.r, days_since_first_open: daysSince(firstOpen()) });
+    box.querySelectorAll(".fb-reason button").forEach(function(b){ b.onclick = function(){
+      setFlag(cfg.flag);
+      track("feedback_given", { score: score, reason: b.dataset.r, when: cfg.when, days_since_first_open: daysSince(firstOpen()) });
       box.innerHTML = '<div class="meta" style="text-align:center">고마워요! 더 좋게 만들어 볼게요.</div>';
     }; });
-    $("fbLater").onclick = function(){ fbDismissed = true; box.remove(); track("feedback_later", {}); };
+    box.querySelector(".fb-later").onclick = function(){
+      if (cfg === FB_SAVE) fbSaveDismissed = true; else fbDismissed = true;
+      box.remove(); track("feedback_later", { when: cfg.when });
+    };
   }
 
   // ---------- 레시피북 ----------
   var activeTag = null;
   function renderBook(){
+    if (flag("savedV2") && !flag("feedbackSave") && !fbSaveDismissed && recipes.length && !$("fb-feedbackSave")) renderFeedback($("view-book"), FB_SAVE, $("q"));
     var q = $("q").value.trim().toLowerCase();
     var tags = {};
     recipes.forEach(function(r){ (r.tags||[]).forEach(function(t){ tags[t]=(tags[t]||0)+1; }); });
@@ -373,82 +472,193 @@
     var rows = recipes.filter(function(r){
       if (activeTag && (r.tags||[]).indexOf(activeTag)<0) return false;
       if (!q) return true;
-      return (r.title+" "+(r.tags||[]).join(" ")+" "+(r.memo||"")).toLowerCase().indexOf(q) >= 0;
+      return (r.title+" "+(r.tags||[]).join(" ")+" "+(r.memo||"")+" "+(r.steps||"")).toLowerCase().indexOf(q) >= 0;
     }).sort(function(a,b){ return b.createdAt-a.createdAt; });
     if (!rows.length){ $("list").innerHTML = '<div class="empty">'+(recipes.length? '찾는 레시피가 없어요.' : '아직 저장한 레시피가 없어요.')+'</div>'; return; }
     $("list").innerHTML = rows.map(function(r){
-      return '<div class="item" data-id="'+r.id+'"><div class="thumb" style="'+(r.photo?'background-image:url('+r.photo+')':'')+'">'+(r.photo?'':esc(SRC_LABEL[r.source]))+'</div>' +
-        '<div><h3>'+esc(r.title)+'</h3><div class="meta"><span class="src">'+esc(SRC_LABEL[r.source])+'</span> '+(r.cooked? '해 먹음 '+r.cooked+'번':'아직 안 해 먹음')+'</div></div></div>';
+      var st = thumbStyle(r);
+      return '<div class="item" data-id="'+r.id+'"><div class="thumb" style="'+st+'">'+(st ? '' : esc(SRC_LABEL[r.source]))+'</div>' +
+        '<div style="min-width:0"><h3>'+esc(r.title)+'</h3><div class="meta"><span class="src">'+esc(SRC_LABEL[r.source])+'</span> '+(r.cooked? '해 먹음 '+r.cooked+'번':'아직 안 해 먹음')+'</div></div></div>';
     }).join("");
     $("list").querySelectorAll(".item").forEach(function(el){ el.onclick = function(){ openDetail(el.dataset.id, "book"); }; });
   }
   var searchTimer;
   $("q").addEventListener("input", function(){ renderBook(); clearTimeout(searchTimer); searchTimer = setTimeout(function(){ if ($("q").value.trim()) track("book_search", {}); }, 1200); });
 
-  // ---------- 상세 ----------
+  // ---------- 상세 (레시피북에서 눌렀을 때. 추천 화면과 같은 내용을 한 화면에) ----------
   function openDetail(id, from){
-    var r = recipes.find(function(x){ return x.id===id; }); if (!r) return;
+    var r = byId(id); if (!r) return;
     track("recipe_opened", { recipe_id: r.id, from: from, source: r.source });
-    var body = $("sheetBody");
+    var body = $("sheetBody"), st = thumbStyle(r);
     body.innerHTML =
-      (r.photo? '<div class="thumb" style="width:100%;height:220px;border-radius:12px;background-image:url('+r.photo+')"></div>' : '') +
-      '<h2 style="margin:14px 0 4px">'+esc(r.title)+'</h2>' +
+      (st ? '<div class="rv-thumb" style="height:200px;'+st+'"></div>' : '') +
+      '<div class="rv-head" style="margin-top:14px"><h2>'+esc(r.title)+'</h2><button class="rv-edit" id="detailEdit" type="button">수정</button></div>' +
       '<div class="meta">'+(r.cooked? '해 먹은 횟수 '+r.cooked+'번':'아직 안 해 먹었어요')+'</div>' +
-      (r.memo? '<p style="white-space:pre-wrap">'+esc(r.memo)+'</p>' : '') +
+      recipeBody(r) +
       '<div class="stack" style="margin-top:16px">' +
         (r.url? '<a class="btn ghost" id="openLink" href="'+esc(r.url)+'" target="_blank" rel="noopener">원래 레시피 열기</a>' : '') +
         '<button class="btn" id="cookedBtn">해 먹었어요</button>' +
         '<div class="row"><button class="btn ghost small" id="delBtn">삭제</button><button class="btn ghost small" id="closeBtn">닫기</button></div>' +
       '</div>';
     $("sheet").classList.add("open");
-    if ($("openLink")) $("openLink").onclick = function(){ track("recipe_link_clicked", { recipe_id: r.id, source: r.source }); };
+    if ($("openLink")) $("openLink").onclick = function(){ trackLink(r, from); };
+    $("detailEdit").onclick = function(){ openEdit(r.id, from); };
     $("cookedBtn").onclick = function(){
-      r.cooked = (r.cooked||0)+1; r.lastCooked = Date.now(); save(recipes);
-      var pc = pendingCook(), viaRec = pc && pc.id === r.id;
-      if (viaRec) clearPending();
-      track("cooked_marked", { recipe_id: r.id, from: viaRec && from !== "recommend" ? "recommend_later" : from, cooked_total: r.cooked });
+      markCooked(r, from);
       closeSheet(); toast("기록했어요"); if (current==="pick") renderPick(); else renderBook();
     };
     $("delBtn").onclick = function(){
       if (!window.confirm("이 레시피를 삭제할까요?")) return;
       recipes = recipes.filter(function(x){ return x.id!==r.id; }); save(recipes);
-      track("recipe_deleted", {}); closeSheet(); renderBook(); if (current==="pick") renderPick();
+      track("recipe_deleted", {}); closeSheet(); renderBook(); if (current==="pick") renderPick(true);
     };
     $("closeBtn").onclick = closeSheet;
   }
   function closeSheet(){ $("sheet").classList.remove("open"); }
   $("sheet").addEventListener("click", function(e){ if (e.target.id==="sheet") closeSheet(); });
 
+  // ---------- 수정 (v2: 저장은 링크만 해 두고, 재료와 순서는 나중에 채운다) ----------
+  function openEdit(id, from){
+    var r = byId(id); if (!r) return;
+    track("recipe_edit_opened", { from: from });
+    $("sheetBody").innerHTML =
+      '<h2 style="margin:0 0 12px">레시피 수정</h2><div class="stack">' +
+        '<div><label for="e-title">이름</label><input type="text" id="e-title" maxlength="80"></div>' +
+        '<div><label for="e-tags">재료 (쉼표로 구분)</label><input type="text" id="e-tags" placeholder="예: 참치, 김치, 밥"></div>' +
+        '<div><label for="e-steps">조리 순서</label><textarea id="e-steps" style="min-height:110px" placeholder="1. 김치 볶기&#10;2. 밥 넣고 볶기"></textarea></div>' +
+        '<div><label for="e-memo">메모</label><textarea id="e-memo" placeholder="양, 바꿔 넣을 재료 등"></textarea></div>' +
+        '<button class="btn" id="e-save" type="button">저장</button>' +
+        '<button class="btn ghost" id="e-cancel" type="button">취소</button>' +
+      '</div>';
+    $("e-title").value = r.title; $("e-tags").value = (r.tags||[]).join(", ");
+    $("e-steps").value = r.steps || ""; $("e-memo").value = r.memo || "";
+    $("sheet").classList.add("open");
+    $("e-save").onclick = function(){
+      var had = hasContent(r), t = $("e-title").value.trim();
+      if (t && t !== r.title) { r.title = t; r.autoTitle = false; }
+      r.tags = parseTags($("e-tags").value); r.steps = $("e-steps").value.trim(); r.memo = $("e-memo").value.trim();
+      save(recipes);
+      track("recipe_edited", { from: from, has_tags: r.tags.length > 0, has_steps: !!r.steps });
+      if (!had && hasContent(r)) track("recipe_content_added", { from: "edit" });
+      closeSheet(); toast("고쳤어요"); if (current==="pick") renderPick(); else renderBook();
+    };
+    $("e-cancel").onclick = closeSheet;
+  }
+
   // ---------- 저장 ----------
-  var pendingPhoto = null;
+  var pendingPhoto = null, moreOpen = false;
   $("f-photo").addEventListener("change", function(e){
     var f = e.target.files && e.target.files[0]; if (!f) { pendingPhoto=null; $("photoName").textContent="선택 안 함"; return; }
     $("photoName").textContent = f.name;
     shrinkImage(f, function(d){ pendingPhoto = d; if (!d) toast("사진을 읽지 못했어요"); });
   });
   function firstUrl(s){ var m = String(s||"").match(/https?:\/\/[^\s"'<>]+/); return m ? m[0] : ""; }
+  function normUrl(u){
+    u = String(u||"").trim(); if (!u) return "";
+    if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+    return /^https?:\/\/[^\s\/.]+\.[^\s]+$/i.test(u) ? u : "";
+  }
+  function setMore(open){
+    moreOpen = open; $("moreFields").classList.toggle("hidden", !open);
+    $("moreToggle").setAttribute("aria-expanded", String(open));
+    $("moreToggle").textContent = open ? "－ 접기" : "＋ 재료, 조리 순서 적기 (선택)";
+  }
+  $("moreToggle").addEventListener("click", function(){ setMore(!moreOpen); if (moreOpen) track("more_fields_opened", {}); });
+
+  // v2: 유튜브 링크는 제목, 썸네일, 채널 이름을 유튜브 공개 주소(oEmbed)에서 가져온다. 다른 링크는 그대로 저장한다
+  var meta = { url: "" };
+  function ytOembed(url){
+    return fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent(url))
+      .then(function(res){ if (!res.ok) throw new Error("http " + res.status); return res.json(); })
+      .then(function(j){
+        var th = String(j.thumbnail_url || "");
+        return { title: String(j.title || "").slice(0,80), thumb: /^https:\/\/[^\s"'()<>]+$/.test(th) ? th : "", channel: String(j.author_name || "").slice(0,40) };
+      });
+  }
+  function renderPreview(){
+    var pv = $("preview"), th = $("pvThumb");
+    if (!meta.url){ pv.classList.add("hidden"); return; }
+    var label = SRC_LABEL[sourceOf(meta.url)] + " 레시피", hasImg = meta.state === "ok" && !!meta.thumb;
+    pv.classList.remove("hidden");
+    th.style.backgroundImage = ""; th.textContent = ""; th.classList.toggle("noimg", !hasImg);
+    if (meta.state === "ok") {
+      if (hasImg) {
+        th.style.backgroundImage = 'url("' + meta.thumb + '")';
+        var b = document.createElement("span"); b.className = "pv-badge"; b.textContent = "자동으로 가져왔어요"; th.appendChild(b);
+      } else th.textContent = label;
+      $("pvTitle").textContent = meta.title || label;
+      $("pvMeta").textContent = "유튜브" + (meta.channel ? " · " + meta.channel : "");
+    } else if (meta.state === "loading") {
+      th.textContent = "가져오는 중…"; $("pvTitle").textContent = label; $("pvMeta").textContent = "제목과 썸네일을 가져오고 있어요";
+    } else if (meta.state === "fail") {
+      th.textContent = label; $("pvTitle").textContent = label; $("pvMeta").textContent = "제목을 가져오지 못했어요. 이대로 저장해도 되고, 아래에서 이름을 적어도 돼요.";
+    } else {
+      th.textContent = label; $("pvTitle").textContent = label; $("pvMeta").textContent = "이 링크는 이대로 저장돼요. 이름은 아래에서 적을 수 있어요.";
+    }
+  }
+  function onUrlChanged(){
+    var rawIn = $("f-url").value, url = normUrl(firstUrl(rawIn) || rawIn);
+    $("howto").classList.toggle("hidden", !!url);
+    if (!url){ meta = { url: "" }; renderPreview(); return; }
+    if (url === meta.url) return;
+    // 영상 주소가 끝까지 들어왔을 때만 유튜브에 물어본다 (입력 도중에 실패 기록이 쌓이지 않게)
+    var src = sourceOf(url), askYt = src==="youtube" && /(youtu\.be\/|[?&]v=|\/shorts\/|\/live\/|\/embed\/)[\w-]{6,}/.test(url);
+    var mine = { url: url, state: askYt ? "loading" : "none", title: "", thumb: "", channel: "" };
+    meta = mine; renderPreview();
+    if (!askYt) return;
+    mine.promise = ytOembed(url)
+      .then(function(m){ mine.title = m.title; mine.thumb = m.thumb; mine.channel = m.channel; mine.state = "ok"; track("meta_fetch_ok", { source: src }); })
+      .catch(function(){ mine.state = "fail"; track("meta_fetch_fail", { source: src }); })
+      .then(function(){ if (meta === mine) renderPreview(); return mine; });
+  }
+  var urlTimer;
+  $("f-url").addEventListener("input", function(){ clearTimeout(urlTimer); urlTimer = setTimeout(onUrlChanged, 500); });
+  $("f-url").addEventListener("change", onUrlChanged);
+
   $("pasteBtn").addEventListener("click", function(){
     if (!navigator.clipboard || !navigator.clipboard.readText) { toast("길게 눌러 붙여넣어 주세요"); $("f-url").focus(); return; }
     navigator.clipboard.readText().then(function(t){
       var u = firstUrl(t) || String(t||"").trim();
       if (!u) { toast("복사한 링크가 없어요"); return; }
       $("f-url").value = u; track("link_pasted", { source: sourceOf(u) });
-      if (!$("f-title").value) $("f-title").focus();
+      onUrlChanged();
     }).catch(function(){ toast("길게 눌러 붙여넣어 주세요"); $("f-url").focus(); });
   });
   $("saveBtn").addEventListener("click", function(){
-    var url = $("f-url").value.trim(), title = $("f-title").value.trim();
-    if (!url && !pendingPhoto){ toast("링크나 사진 중 하나는 넣어 주세요"); return; }
-    if (url && !/^https?:\/\//.test(url)) url = "https://" + url;
-    if (!title) title = url ? (SRC_LABEL[sourceOf(url)] + " 레시피") : "사진 레시피";
-    var tags = $("f-tags").value.split(/[,，]/).map(function(s){ return s.trim(); }).filter(Boolean).slice(0,8);
-    var r = { id: "r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), title: title, url: url, photo: pendingPhoto, tags: tags,
-              memo: $("f-memo").value.trim(), source: sourceOf(url), cooked: 0, lastCooked: null, createdAt: Date.now() };
+    var raw = $("f-url").value.trim(), url = normUrl(firstUrl(raw) || raw), typed = $("f-title").value.trim();
+    if (raw && !url){ toast("링크 주소를 다시 확인해 주세요"); return; }
+    if (!url && !pendingPhoto){ toast("링크나 사진 중 하나는 넣어 주세요"); setMore(true); return; }
+    if (url && meta.url !== url) onUrlChanged();
+    var src = sourceOf(url), m = url && meta.url === url ? meta : null, ok = !!(m && m.state === "ok");
+    var auto = !typed && ok && !!m.title;
+    var title = typed || (auto ? m.title : (url ? (SRC_LABEL[src] + " 레시피") : "사진 레시피"));
+    var tags = parseTags($("f-tags").value), steps = $("f-steps").value.trim();
+    var r = { id: "r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), title: title, url: url, photo: pendingPhoto,
+              thumb: ok ? m.thumb : "", channel: ok ? m.channel : "", tags: tags, steps: steps,
+              memo: $("f-memo").value.trim(), source: src, cooked: 0, lastCooked: null, createdAt: Date.now(), autoTitle: auto };
     recipes.push(r);
     if (!save(recipes)) { recipes.pop(); return; }
-    track("recipe_saved", { source: r.source, has_photo: !!r.photo, tag_count: tags.length });
+    setFlag("savedV2");
+    track("recipe_saved", { source: r.source, has_photo: !!r.photo, tag_count: tags.length, has_steps: !!steps, auto_title: auto, more_opened: moreOpen });
+    if (recipes.length === 1 && !flag("firstSaved")) {
+      setFlag("firstSaved");
+      track("first_recipe_saved", { source: r.source, auto_title: auto, minutes_since_first_open: Math.round((Date.now() - firstOpen()) / 60000) });
+    }
+    if (tags.length || steps) track("recipe_content_added", { from: "save" });
     if (recipes.length>=3 && !flag("reached3")) { setFlag("reached3"); track("reached_3_recipes", { days_since_first_open: daysSince(firstOpen()) }); }
-    ["f-url","f-title","f-tags","f-memo"].forEach(function(i){ $(i).value=""; }); $("f-photo").value=""; pendingPhoto=null; $("photoName").textContent="선택 안 함";
+    // 제목을 아직 가져오는 중에 저장했다면, 도착했을 때 채워 넣는다
+    if (m && m.state === "loading" && m.promise) {
+      var rid = r.id, wasTyped = !!typed;
+      m.promise.then(function(mm){
+        var rr = byId(rid); if (!rr || mm.state !== "ok") return;
+        if (!wasTyped && mm.title && rr.title === SRC_LABEL[rr.source] + " 레시피") { rr.title = mm.title; rr.autoTitle = true; }
+        if (!rr.thumb) rr.thumb = mm.thumb;
+        rr.channel = mm.channel; save(recipes);
+        if (current === "book") renderBook(); else if (current === "pick") renderPick();
+      });
+    }
+    ["f-url","f-title","f-tags","f-steps","f-memo"].forEach(function(i){ $(i).value=""; }); $("f-photo").value=""; pendingPhoto=null; $("photoName").textContent="선택 안 함";
+    meta = { url: "" }; renderPreview(); $("howto").classList.remove("hidden"); setMore(false);
     toast("저장했어요"); show("book");
   });
 
@@ -507,13 +717,22 @@
   var sharedUrl = firstUrl(qs.get("url")) || firstUrl(qs.get("text"));
   var sharedTitle = (qs.get("title") || "").trim();
 
-  track("app_open", { returning: recipes.length > 0, display_mode: standalone ? "home_screen" : "browser", from_share: !!sharedUrl });
+  // v2: 인스타·카톡·페이스북 앱 안 브라우저를 따로 본다 (이미 등록된 '실행 방식' 항목에 값으로 남긴다)
+  var UA = navigator.userAgent || "";
+  var inApp = /Instagram/i.test(UA) ? "inapp_instagram" : /KAKAOTALK/i.test(UA) ? "inapp_kakao" : /FBAN|FBAV|FB_IAB/i.test(UA) ? "inapp_facebook" : /NAVER\(inapp|Line\//i.test(UA) ? "inapp_other" : "";
+  var openMode = standalone ? "home_screen" : (inApp || "browser");
+  track("app_open", { returning: recipes.length > 0, display_mode: openMode, from_share: !!sharedUrl });
   if (sharedUrl) {
     show("add");
     $("f-url").value = sharedUrl;
-    if (sharedTitle && !/^https?:/.test(sharedTitle)) $("f-title").value = sharedTitle.slice(0,60);
+    if (sharedTitle && !/^https?:/.test(sharedTitle)) $("f-title").value = sharedTitle.slice(0,80);
+    onUrlChanged();
     track("share_received", { source: sourceOf(sharedUrl) });
     try { history.replaceState(null, "", location.pathname); } catch(e){}
+  } else if (!recipes.length) {
+    // v2: 저장한 레시피가 없으면 빈 추천 화면 말고 저장 화면부터 보여 준다
+    show("add");
+    track("save_screen_first", { display_mode: openMode });
   } else {
     show("pick");
   }
