@@ -43,92 +43,117 @@
     gtag("config", window.GA_ID);
   }
 </script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
 <style>
+  /* v2.1: 그로우마켓 2026 재설계 화면의 색, 글자 크기, 부품 모양을 가져왔다
+     (흰 화면 + 옅은 띠로 구역 나누기, 초록 버튼, 연초록 꼬리표, 알약 칩) */
   :root{
-    --bg:#f7f7f5; --card:#fff; --ink:#16181b; --sub:#5f646b; --faint:#9aa0a6;
-    --line:#e6e7e9; --accent:#2a55e5; --accent-weak:#eaf0ff; --ok:#1f8a4c;
-    --r:14px; --pad:16px;
+    --bg:#fff; --band:#f4f5f6; --soft:#f7f8f9; --card:#fff;
+    --ink:#16181b; --sub:#6b7076; --faint:#9aa0a6;
+    --line:#eeeff1; --outline:#d5d8dc;
+    --accent:#3f9142; --accent-deep:#2f6e32; --accent-weak:#eef6e8; --ok:#3f9142;
+    --r:14px; --pad:20px;
   }
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--bg);color:var(--ink);
-    font-family:"Pretendard","Noto Sans KR",system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.5}
+    font-family:"Noto Sans KR","Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;font-size:15px;line-height:1.5;
+    -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
   button,input,select,textarea{font:inherit;color:inherit}
-  .app{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:88px}
-  header{position:sticky;top:0;background:var(--bg);padding:18px var(--pad) 10px;z-index:5}
-  header h1{margin:0;font-size:22px;letter-spacing:-0.02em}
+  .app{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:104px}
+  header{position:sticky;top:0;background:var(--bg);padding:20px var(--pad) 12px;z-index:5}
+  header h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-0.02em}
   header p{margin:2px 0 0;color:var(--sub);font-size:13px}
   main{padding:0 var(--pad)}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--pad)}
-  .stack>*+*{margin-top:12px}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;
-    padding:12px 16px;min-height:48px;font-weight:700;cursor:pointer;background:var(--accent);color:#fff;width:100%}
-  .btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
-  .btn.small{min-height:40px;padding:8px 12px;width:auto;font-size:14px}
+  .card{background:var(--card)}
+  .stack>*+*{margin-top:14px}
+  /* 구역은 테두리 카드 말고 옅은 띠로 나눈다 */
+  .stack>.card+.card{margin:24px calc(-1*var(--pad)) 0;padding:22px var(--pad) 0;border-top:9px solid var(--band)}
+  .note{background:var(--soft);border-radius:15px;padding:16px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:16px;
+    padding:14px 16px;min-height:56px;font-size:17px;font-weight:700;cursor:pointer;background:var(--accent);color:#fff;width:100%;text-decoration:none}
+  .btn:active{background:var(--accent-deep)}
+  .btn.ghost{background:var(--band);color:var(--ink)}
+  .btn.ghost:active{background:#e9ebee}
+  .btn.small{min-height:44px;padding:8px 14px;width:auto;font-size:14px;border-radius:12px}
+  .note .btn.ghost{background:#fff;border:1px solid var(--outline)}
   .row{display:flex;gap:8px}
   .row>*{flex:1}
-  label{display:block;font-size:13px;color:var(--sub);margin-bottom:6px;font-weight:600}
-  input[type=text],input[type=url],input[type=search],textarea{width:100%;border:1px solid var(--line);border-radius:12px;
-    padding:12px;min-height:48px;background:#fff}
-  textarea{min-height:72px;resize:vertical}
-  input[type=text],input[type=url],input[type=search],textarea{font-size:16px}
+  label{display:block;font-size:13px;color:var(--sub);margin-bottom:6px;font-weight:500}
+  input[type=text],input[type=url],input[type=search],textarea{width:100%;border:1px solid var(--outline);border-radius:14px;
+    padding:13px 14px;min-height:52px;background:#fff;font-size:16px;outline:0}
+  input[type=text]:focus,input[type=url]:focus,input[type=search]:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-weak)}
+  input::placeholder,textarea::placeholder{color:var(--faint)}
+  input[type=search]{background:var(--soft);border-color:var(--soft)}
+  textarea{min-height:76px;resize:vertical}
   .urlrow{display:flex;gap:8px}
   .urlrow input{flex:1;min-width:0}
-  .urlrow .btn{width:auto;flex:none;padding:0 14px}
+  .urlrow .btn{width:auto;flex:none;padding:0 16px;min-height:52px;border-radius:14px;font-size:15px}
   .photo-pick{display:flex;align-items:center;gap:10px}
   .photo-pick .name{color:var(--sub);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .hint{background:var(--accent-weak);color:#1d3a9e;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.6}
+  .hint{background:var(--accent-weak);color:var(--accent-deep);border-radius:13px;padding:14px 16px;font-size:13px;line-height:1.6}
   .hint b{font-weight:700}
   .stars{display:flex;gap:8px;justify-content:center}
-  .stars button{flex:1;min-height:48px;border:1px solid var(--line);background:#fff;border-radius:12px;font-weight:700;cursor:pointer}
-  .stars button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .stars button{flex:1;min-height:48px;border:1px solid var(--outline);background:#fff;border-radius:14px;font-weight:700;color:var(--sub);cursor:pointer}
+  .stars button[aria-pressed=true]{background:var(--accent-weak);border:2px solid var(--accent);color:var(--accent-deep)}
   .chips{display:flex;flex-wrap:wrap;gap:8px}
-  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
-  .chip[aria-pressed=true]{background:var(--accent-weak);border-color:var(--accent);color:var(--accent);font-weight:700}
-  .list{display:grid;gap:10px}
-  .item{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;cursor:pointer}
-  .thumb{width:64px;height:64px;border-radius:10px;background:#eef0f2 center/cover no-repeat;flex:none;display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:12px}
-  .item h3{margin:0;font-size:15px}
-  .meta{color:var(--sub);font-size:12px}
-  .empty{text-align:center;color:var(--sub);padding:40px 12px}
+  .chip{border:1px solid var(--outline);background:#fff;border-radius:999px;padding:6px 13px;font-size:13px;font-weight:500;color:var(--sub);cursor:pointer}
+  .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
+  .list{display:block}
+  .item{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);cursor:pointer}
+  .thumb{width:64px;height:64px;border-radius:12px;background:var(--band) center/cover no-repeat;flex:none;display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:12px}
+  .item h3{margin:0 0 4px;font-size:16px;font-weight:500;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+  .meta{color:var(--sub);font-size:13px}
+  .item .meta{color:var(--faint);font-size:12px}
+  .empty{text-align:center;color:var(--sub);padding:48px 12px}
   nav.tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
   nav.tabs .inner{display:flex;max-width:480px;width:100%}
-  nav.tabs button{flex:1;border:0;background:none;padding:12px 0 14px;min-height:56px;font-size:13px;color:var(--faint);cursor:pointer}
-  nav.tabs button[aria-current=page]{color:var(--accent);font-weight:700}
-  .pick{text-align:center;padding:24px 16px}
-  .pick .thumb{width:100%;height:200px;border-radius:12px;margin-bottom:14px;font-size:14px}
-  .pick h2{margin:0 0 4px;font-size:20px}
-  .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#16181b;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+  nav.tabs button{position:relative;flex:1;border:0;background:none;padding:14px 0;min-height:56px;font-size:13px;color:var(--faint);cursor:pointer}
+  nav.tabs button[aria-current=page]{color:var(--ink);font-weight:700}
+  nav.tabs button[aria-current=page]::before{content:"";position:absolute;top:-1px;left:50%;width:28px;height:3px;margin-left:-14px;border-radius:0 0 3px 3px;background:var(--accent)}
+  .toast{position:fixed;left:50%;bottom:calc(148px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:13px 18px;border-radius:13px;font-size:14px;font-weight:500;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
   .toast.show{opacity:1}
-  .sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:flex-end;justify-content:center;z-index:20}
+  .sheet{position:fixed;inset:0;background:rgba(22,24,27,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
   .sheet.open{display:flex}
-  .sheet .panel{background:#fff;width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:20px var(--pad) calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+  .sheet .panel{background:#fff;width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:12px var(--pad) calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+  .sheet .panel::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--outline);margin:0 auto 16px}
+  .sheet h2.sheet-title{margin:0 0 14px;font-size:19px;font-weight:700}
   .hidden{display:none}
-  a{color:var(--accent)}
-  .src{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;background:#f0f1f3;color:var(--sub)}
-  /* v2: 저장 미리보기, 더 적기, 한 화면 레시피 보기 */
-  .preview{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
-  .pv-thumb{position:relative;width:100%;aspect-ratio:16/9;background:#eef0f2 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:14px}
+  a{color:var(--accent-deep)}
+  .src{display:inline-block;font-size:11px;font-weight:500;border-radius:4px;padding:1px 6px;background:var(--accent-weak);color:var(--accent-deep)}
+  /* 저장 미리보기, 더 적기 */
+  .preview{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+  .pv-thumb{position:relative;width:100%;aspect-ratio:16/9;background:var(--band) center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:14px}
   .pv-thumb.noimg{aspect-ratio:auto;height:72px}
-  .pv-badge{position:absolute;left:10px;top:10px;background:rgba(255,255,255,.95);color:var(--accent);font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px}
-  .pv-body{padding:12px}
+  .pv-badge{position:absolute;left:10px;top:10px;background:var(--accent-weak);color:var(--accent-deep);font-size:12px;font-weight:700;border-radius:6px;padding:4px 9px}
+  .pv-body{padding:14px}
   .pv-title{font-size:17px;font-weight:700;line-height:1.4;word-break:break-word}
-  .more-toggle{display:block;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:14px 0 2px;color:var(--sub);font-size:14px;cursor:pointer;text-align:left}
-  .rv-thumb{position:relative;width:100%;height:130px;border-radius:12px;background:#eef0f2 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:14px}
-  .rv-nav{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.95);color:var(--ink);font-size:22px;line-height:1;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.18)}
-  .rv-nav.prev{left:8px}
-  .rv-nav.next{right:8px}
-  .rv-count{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px}
-  .rv-reason{display:inline-block;background:var(--accent-weak);color:var(--accent);font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;margin-top:12px}
+  .more-toggle{display:block;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:16px 0 4px;color:var(--sub);font-size:14px;cursor:pointer;text-align:left}
+  /* 한 화면 레시피 보기: 사진은 화면 폭 가득, 그 아래 이름, 옅은 띠, 재료와 순서 */
+  .rv-thumb{position:relative;height:min(168px,22vh);min-height:140px;margin:0 calc(-1*var(--pad));background:var(--band) center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:14px}
+  .rv-thumb.noimg{height:96px}
+  .sheet .rv-thumb{margin:0;height:190px;border-radius:14px}
+  .rv-nav{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.96);color:var(--ink);font-size:22px;line-height:1;cursor:pointer;box-shadow:0 1px 6px rgba(0,0,0,.16)}
+  .rv-nav.prev{left:12px}
+  .rv-nav.next{right:12px}
+  .rv-count{position:absolute;right:12px;bottom:12px;background:rgba(22,24,27,.6);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px}
+  .rv-reason{display:inline-block;background:var(--accent-weak);color:var(--accent-deep);font-size:12px;font-weight:500;border-radius:4px;padding:2px 7px;margin-top:14px}
   .rv-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-top:8px}
-  .rv-head h2{margin:0;font-size:18px;line-height:1.4;word-break:break-word}
-  .rv-edit{border:0;background:none;color:var(--accent);font-weight:700;font-size:13px;padding:4px 0 4px 8px;cursor:pointer;flex:none}
-  .rv-label{font-size:12px;font-weight:700;color:var(--sub);margin:12px 0 6px}
-  .rv-text{white-space:pre-wrap;font-size:14px;line-height:1.6;margin:0}
-  .rv-empty{color:var(--sub);font-size:13px;margin-top:12px;line-height:1.6}
-  .rv-chips .chip{cursor:default}
-  .rv-actions{display:flex;gap:8px}
+  .rv-head h2{margin:0;font-size:21px;font-weight:700;line-height:1.35;letter-spacing:-0.01em;word-break:break-word}
+  .rv-edit{border:0;background:none;color:var(--sub);font-size:14px;padding:5px 0 5px 8px;cursor:pointer;flex:none;white-space:nowrap}
+  .rv-edit::after{content:" \203A";color:var(--faint)}
+  .band{height:9px;background:var(--band);margin:14px calc(-1*var(--pad)) 0}
+  .rv-label{font-size:16px;font-weight:700;color:var(--ink);margin:14px 0 8px}
+  .rv-text{white-space:pre-wrap;font-size:15px;line-height:1.65;margin:0}
+  .rv-memo{background:var(--soft);border-radius:13px;padding:10px 14px;font-size:14px;line-height:1.6}
+  .rv-empty{background:var(--soft);border-radius:13px;padding:14px 16px;color:var(--sub);font-size:13px;margin-top:18px;line-height:1.6}
+  .rv-chips{gap:6px}
+  .rv-chips .chip{cursor:default;border:0;background:var(--accent-weak);color:var(--accent-deep);border-radius:6px;padding:4px 10px}
+  /* 고르는 버튼은 화면 아래에 붙여 둔다 (사진과 재료가 길어져도 바로 누를 수 있게) */
+  .rv-actions{display:flex;gap:8px;position:sticky;bottom:calc(57px + env(safe-area-inset-bottom));z-index:4;background:#fff;margin:16px calc(-1*var(--pad)) 0;padding:10px var(--pad) 12px}
   .rv-actions .btn{flex:1}
-  .rv-actions a.btn{flex:none;width:auto;text-decoration:none}
+  .rv-actions a.btn{flex:none;width:auto;padding:0 18px}
 </style>
 </head>
 <body>
@@ -253,7 +278,7 @@
   function track(name, params){
     params = params || {};
     params.recipe_count = recipes.length;
-    params.app_version = 2;
+    params.app_version = 2.1;
     if (!window.IS_ME) { try { gtag("event", name, params); } catch(e){} }
     if (window.console) console.log("[track]", name, params);
   }
@@ -282,7 +307,7 @@
     var h = '';
     if (r.tags && r.tags.length) h += '<div class="rv-label">재료</div><div class="chips rv-chips">'+r.tags.map(function(t){ return '<span class="chip">'+esc(t)+'</span>'; }).join("")+'</div>';
     if (r.steps) h += '<div class="rv-label">조리 순서</div><p class="rv-text">'+esc(r.steps)+'</p>';
-    if (r.memo) h += '<div class="rv-label">메모</div><p class="rv-text">'+esc(r.memo)+'</p>';
+    if (r.memo) h += '<div class="rv-label">메모</div><p class="rv-text rv-memo">'+esc(r.memo)+'</p>';
     if (!h) h = '<div class="rv-empty">재료와 순서를 적어 두면 요리할 때 여기서 바로 볼 수 있어요. <b>수정</b>을 눌러 채워 보세요.</div>';
     return h;
   }
@@ -362,15 +387,15 @@
     if (rebuild || stale) buildOrder();
     var n = pickOrder.length, r = byId(pickOrder[pickIdx]), st = thumbStyle(r), chosen = pickChosen === r.id;
     el.innerHTML =
-      '<div class="card">' +
-        '<div class="rv-thumb" style="'+(st || 'height:88px')+'">'+(st ? '' : esc(SRC_LABEL[r.source])+' 레시피') +
+      '<div class="rv">' +
+        '<div class="rv-thumb'+(st ? '' : ' noimg')+'" style="'+st+'">'+(st ? '' : esc(SRC_LABEL[r.source])+' 레시피') +
           (n>1 ? '<button class="rv-nav prev" id="prevBtn" type="button" aria-label="이전 레시피">‹</button>' +
                  '<button class="rv-nav next" id="nextBtn" type="button" aria-label="다음 레시피">›</button>' +
                  '<span class="rv-count">'+(pickIdx+1)+' / '+n+'</span>' : '') +
         '</div>' +
         '<span class="rv-reason">'+esc(reasonOf(r))+'</span>' +
         '<div class="rv-head"><h2>'+esc(r.title)+'</h2><button class="rv-edit" id="pickEdit" type="button">수정</button></div>' +
-        recipeBody(r) +
+        '<div class="band"></div>' + recipeBody(r) +
       '</div>' +
       '<div class="rv-actions">' +
         (chosen ? '<button class="btn" id="pickCooked" type="button">해 먹었어요</button>'
@@ -408,7 +433,7 @@
     if (!r || hours > 72) { clearPending(); return; }   // 3일 지나면 묻지 않음
     if (hours < 1) return;                                // 요리할 시간은 주고 묻기
     var box = document.createElement("div");
-    box.className = "card stack"; box.id = "checkinCard";
+    box.className = "note stack"; box.id = "checkinCard";
     box.innerHTML = '<div><b>지난번에 고른 \''+esc(r.title)+'\', 해 먹었어요?</b></div>' +
       '<div style="display:flex;gap:8px"><button class="btn small" type="button" id="ciYes">해 먹었어요</button>' +
       '<button class="btn ghost small" type="button" id="ciNo">못 했어요</button></div>';
@@ -435,7 +460,7 @@
                   reasons: ["금방 끝났어요","적을 게 많았어요","링크 복사가 번거로워요","아직 잘 모르겠어요"] };
   function renderFeedback(el, cfg, before){
     var box = document.createElement("div");
-    box.className = "card stack"; box.id = "fb-" + cfg.flag;
+    box.className = "note stack"; box.id = "fb-" + cfg.flag;
     box.innerHTML = '<div><b>'+esc(cfg.q)+'</b></div>' +
       '<div class="stars fb-score">' + [1,2,3,4,5].map(function(n){ return '<button type="button" data-v="'+n+'" aria-pressed="false">'+n+'</button>'; }).join("") + '</div>' +
       '<div class="meta" style="display:flex;justify-content:space-between"><span>별로예요</span><span>아주 좋아요</span></div>' +
@@ -491,11 +516,11 @@
     track("recipe_opened", { recipe_id: r.id, from: from, source: r.source });
     var body = $("sheetBody"), st = thumbStyle(r);
     body.innerHTML =
-      (st ? '<div class="rv-thumb" style="height:200px;'+st+'"></div>' : '') +
+      (st ? '<div class="rv-thumb" style="'+st+'"></div>' : '') +
       '<div class="rv-head" style="margin-top:14px"><h2>'+esc(r.title)+'</h2><button class="rv-edit" id="detailEdit" type="button">수정</button></div>' +
-      '<div class="meta">'+(r.cooked? '해 먹은 횟수 '+r.cooked+'번':'아직 안 해 먹었어요')+'</div>' +
-      recipeBody(r) +
-      '<div class="stack" style="margin-top:16px">' +
+      '<div class="meta" style="margin-top:4px">'+(r.cooked? '해 먹은 횟수 '+r.cooked+'번':'아직 안 해 먹었어요')+'</div>' +
+      '<div class="band"></div>' + recipeBody(r) +
+      '<div class="stack" style="margin-top:22px">' +
         (r.url? '<a class="btn ghost" id="openLink" href="'+esc(r.url)+'" target="_blank" rel="noopener">원래 레시피 열기</a>' : '') +
         '<button class="btn" id="cookedBtn">해 먹었어요</button>' +
         '<div class="row"><button class="btn ghost small" id="delBtn">삭제</button><button class="btn ghost small" id="closeBtn">닫기</button></div>' +
@@ -522,7 +547,7 @@
     var r = byId(id); if (!r) return;
     track("recipe_edit_opened", { from: from });
     $("sheetBody").innerHTML =
-      '<h2 style="margin:0 0 12px">레시피 수정</h2><div class="stack">' +
+      '<h2 class="sheet-title">레시피 수정</h2><div class="stack">' +
         '<div><label for="e-title">이름</label><input type="text" id="e-title" maxlength="80"></div>' +
         '<div><label for="e-tags">재료 (쉼표로 구분)</label><input type="text" id="e-tags" placeholder="예: 참치, 김치, 밥"></div>' +
         '<div><label for="e-steps">조리 순서</label><textarea id="e-steps" style="min-height:110px" placeholder="1. 김치 볶기&#10;2. 밥 넣고 볶기"></textarea></div>' +
