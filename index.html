@@ -164,6 +164,8 @@
   @keyframes aipulse{0%,100%{opacity:.25}50%{opacity:1}}
   /* 고르는 버튼은 화면 아래에 붙여 둔다 (사진과 재료가 길어져도 바로 누를 수 있게) */
   .rv-actions{display:flex;gap:10px;position:sticky;bottom:calc(67px + env(safe-area-inset-bottom));z-index:4;background:#fff;margin:24px calc(-1*var(--pad)) 0;padding:12px var(--pad) 14px;border-top:1px solid var(--line)}
+  /* 저장 버튼도 화면 아래에 붙여 둔다 (미리보기가 길어져도 바로 누를 수 있게) */
+  .savebar{position:sticky;bottom:calc(67px + env(safe-area-inset-bottom));z-index:4;background:#fff;margin:24px calc(-1*var(--pad)) 0;padding:12px var(--pad) 14px;border-top:1px solid var(--line)}
   .rv-actions .btn{flex:1}
   .rv-actions a.btn{flex:none;width:auto;padding:0 20px}
 </style>
@@ -233,7 +235,7 @@
             </div>
           </div>
         </div>
-        <button class="btn" id="saveBtn">레시피북에 저장</button>
+        <div class="savebar"><button class="btn" id="saveBtn">레시피북에 저장</button></div>
       </div>
       <div class="card stack" id="installCard">
         <div><b>홈 화면에 추가하면 앱처럼 쓸 수 있어요</b></div>
