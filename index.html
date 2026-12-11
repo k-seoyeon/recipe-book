@@ -216,6 +216,7 @@
   .savebar{position:sticky;bottom:calc(var(--tab) + env(safe-area-inset-bottom));z-index:4;background:#fff;margin:22px calc(-1*var(--pad)) 0;padding:12px var(--pad) 14px;border-top:1px solid var(--band)}
   .rv-actions .btn{flex:1}
   .rv-actions a.btn{flex:none;width:auto;padding:0 18px}
+  .btn svg.ext{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 </style>
 </head>
 <body>
@@ -415,6 +416,8 @@
       b.replaceWith(f); track("insta_embed_opened", { from: from });
     };
   }
+  // 바깥으로 나가는 링크 표시 (글자 화살표는 기기마다 모양이 달라서 그림으로 넣는다)
+  var EXT = '<svg class="ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
   function linkLabel(r){ return r.source === "youtube" ? "원래 영상" : "원래 링크"; }
   function trackLink(r, from){
     track("recipe_link_clicked", { recipe_id: r.id, source: r.source, from: from, has_content: hasContent(r) });
@@ -511,7 +514,7 @@
       '<div class="rv-actions">' +
         (chosen ? '<button class="btn" id="pickCooked" type="button">해 먹었어요</button>'
                 : '<button class="btn" id="acceptBtn" type="button">이걸로 할게요</button>') +
-        (r.url ? '<a class="btn ghost" id="pickLink" href="'+esc(r.url)+'" target="_blank" rel="noopener">'+linkLabel(r)+' ↗</a>' : '') +
+        (r.url ? '<a class="btn ghost" id="pickLink" href="'+esc(r.url)+'" target="_blank" rel="noopener">'+linkLabel(r)+EXT+'</a>' : '') +
       '</div>' +
       (chosen ? '<div class="meta" style="text-align:center">골랐어요. 다 해 먹으면 눌러 주세요.</div>' : '');
     bindIg(el, r, "recommend");
@@ -646,7 +649,7 @@
         '<div class="rv-head"><h2>'+esc(r.title)+'</h2><button class="rv-edit" id="detailEdit" type="button">수정</button></div>' +
         '<div class="rv-sub">'+esc((saved ? saved+" 저장 · " : "")+cookedText(r))+'</div>' +
         '<div class="dv-actions"><button class="btn" id="cookedBtn" type="button">해 먹었어요</button>' +
-          (r.url? '<a class="btn ghost" id="openLink" href="'+esc(r.url)+'" target="_blank" rel="noopener">'+linkLabel(r)+' ↗</a>' : '') + '</div>' +
+          (r.url? '<a class="btn ghost" id="openLink" href="'+esc(r.url)+'" target="_blank" rel="noopener">'+linkLabel(r)+EXT+'</a>' : '') + '</div>' +
         recipeBody(r) +
         '<div class="dv-foot"><span class="meta">이 기기에만 저장돼 있어요</span><button class="btn ghost small danger" id="delBtn" type="button">삭제</button></div>' +
       '</div>';
