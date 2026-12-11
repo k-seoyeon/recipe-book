@@ -145,8 +145,8 @@
   nav.tabs .plus{color:var(--accent)}
   nav.tabs .plus .ic{width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff}
   nav.tabs .plus[aria-current=page] .ic{box-shadow:0 0 0 4px var(--accent-weak)}
-  .toast{position:fixed;left:50%;bottom:calc(var(--tab) + 90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:13px 18px;border-radius:14px;font-size:14px;font-weight:500;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
-  .toast.show{opacity:1}
+  .toast{position:fixed;left:50%;bottom:calc(var(--tab) + 90px + env(safe-area-inset-bottom));transform:translate(-50%,10px);background:var(--ink);color:#fff;padding:13px 18px;border-radius:14px;font-size:14px;font-weight:500;white-space:nowrap;opacity:0;transition:opacity var(--motion-duration) var(--motion-ease),transform var(--motion-duration) var(--motion-ease);pointer-events:none;z-index:30}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
   .sheet{position:fixed;inset:0;background:rgba(22,33,27,.5);display:none;align-items:flex-end;justify-content:center;z-index:20}
   .sheet.open{display:flex}
   .sheet .panel{background:#fff;width:100%;max-width:480px;border-radius:28px 28px 0 0;padding:12px var(--pad) calc(20px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
@@ -209,7 +209,7 @@
   .ig{display:block;width:100%;height:560px;border:1px solid var(--line);border-radius:16px;margin-top:12px;background:var(--soft)}
   .ai-row{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--accent);font-weight:500}
   .ai-row.wait{color:var(--sub2)}
-  .ai-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:aipulse 1s infinite ease-in-out}
+  .ai-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:aipulse calc(var(--motion-duration) * 4) infinite ease-in-out}
   @keyframes aipulse{0%,100%{opacity:.25}50%{opacity:1}}
   /* 고르는 버튼과 저장 버튼은 화면 아래에 붙여 둔다 */
   .rv-actions{display:flex;gap:10px;position:sticky;bottom:calc(var(--tab) + env(safe-area-inset-bottom));z-index:4;background:#fff;margin:24px calc(-1*var(--pad)) 0;padding:12px var(--pad) 14px;border-top:1px solid var(--band)}
@@ -217,6 +217,32 @@
   .rv-actions .btn{flex:1}
   .rv-actions a.btn{flex:none;width:auto;padding:0 18px}
   .btn svg.ext{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  /* 모션: '모션 토큰 랩'에서 고른 값(Out Quart, 300ms, 30ms). 움직임에는 이 세 토큰만 쓰고, ms나 곡선을 따로 적지 않는다.
+     여러 요소가 같이 나올 때는 --motion-stagger 간격으로 차례로 보여 준다 */
+  :root{
+    --motion-ease:cubic-bezier(0.25, 1, 0.5, 1);
+    --motion-duration:300ms;
+    --motion-stagger:30ms;
+  }
+  .enter{animation:enter var(--motion-duration) var(--motion-ease) backwards;animation-delay:calc(var(--i,0) * var(--motion-stagger))}
+  @keyframes enter{from{opacity:0;transform:translateY(16px)}}
+  /* 시트: 어두운 배경은 고르게 밝아지고, 시트는 아래에서 올라온다. 안의 내용은 시트가 조금 올라온 뒤 차례로 */
+  .sheet.open{animation:dim-in calc(var(--motion-duration) * .8) linear backwards}
+  @keyframes dim-in{from{background-color:rgba(22,33,27,0)}}
+  .sheet.open .panel{animation:sheet-in var(--motion-duration) var(--motion-ease) backwards}
+  @keyframes sheet-in{from{transform:translateY(100%)}}
+  .sheet .enter{animation-delay:calc(var(--motion-duration) / 4 + var(--i,0) * var(--motion-stagger))}
+  /* 쌓인 개수 막대는 왼쪽부터 채워진다 */
+  .sum.play .sum-bar i{transform-origin:left center;animation:grow var(--motion-duration) var(--motion-ease) backwards;animation-delay:calc(var(--motion-duration) / 2 + var(--i,0) * var(--motion-stagger) * 3)}
+  @keyframes grow{from{transform:scaleX(0)}}
+  /* 누르는 느낌 */
+  .btn,.chip,nav.tabs .ic{transition:transform calc(var(--motion-duration) / 2) var(--motion-ease)}
+  .btn:active,button.chip:active{transform:scale(.98)}
+  nav.tabs button:active .ic{transform:scale(.92)}
+  @media (prefers-reduced-motion: reduce){
+    :root{--motion-duration:1ms;--motion-stagger:0ms}
+    .ai-dot{animation:none}
+  }
 </style>
 </head>
 <body>
@@ -424,6 +450,27 @@
     if (!hasContent(r)) track("link_clicked_empty", { source: r.source, from: from });
   }
   function daysSince(ts){ return ts ? Math.floor((Date.now()-ts)/86400000) : null; }
+  // ---------- 모션 (값은 CSS의 --motion-* 토큰만 쓴다) ----------
+  // 화면에 들어올 때 블록을 순서대로 올린다. 아래에 고정된 버튼 줄은 움직이지 않는다
+  function enterEls(els){
+    var list = els.filter(function(el){ return el && !el.classList.contains("hidden"); });
+    list.forEach(function(el, i){ el.classList.remove("enter"); el.style.setProperty("--i", Math.min(i, 10)); });
+    void document.body.offsetWidth;
+    list.forEach(function(el){ el.classList.add("enter"); });
+  }
+  function qa(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function animateView(view){
+    if (view === "pick") enterEls(qa("#view-pick > .note, #view-pick > .empty, #view-pick .pick-card, #view-pick .rv > .rv-label, #view-pick .rv > .rv-chips, #view-pick .rv .step, #view-pick .rv > p.rv-text, #view-pick .rv > .rv-memo, #view-pick .rv > .rv-empty, #view-pick .rv > .ig-btn"));
+    if (view === "book") {
+      enterEls(qa("#view-book > .note, #bookSum, #q, #tagFilter, #list > *"));
+      var s = $("bookSum"); s.classList.remove("play"); void s.offsetWidth; s.classList.add("play");
+    }
+    if (view === "add") enterEls([$("howto"), $("urlRow").parentNode, $("preview"), $("capBox"), $("moreToggle"), $("moreFields"), $("installCard"), $("view-add").lastElementChild]);
+  }
+  function openSheet(full){
+    var s = $("sheet"); s.classList.remove("open", "full"); void s.offsetWidth;
+    s.classList.add("open"); if (full) s.classList.add("full");
+  }
   function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(function(){t.classList.remove("show");},1800); }
   function shrinkImage(file, cb){
     var r = new FileReader();
@@ -457,6 +504,7 @@
     $("title").textContent = TITLES[view][0]; $("subtitle").textContent = TITLES[view][1];
     if (view==="pick") renderPick(true);
     if (view==="book") renderBook();
+    animateView(view);
     track("screen_view_custom", { screen: view });
   }
   document.querySelectorAll("nav.tabs button").forEach(function(b){ b.addEventListener("click", function(){ show(b.dataset.view); }); });
@@ -523,7 +571,7 @@
     if (lastShown !== r.id) { lastShown = r.id; track("recommend_shown", { recipe_id: r.id, source: r.source, has_content: hasContent(r) }); }
     function move(step){
       track("recommend_skipped", { recipe_id: r.id, dir: step>0 ? "next" : "prev" });
-      skipCount++; pickIdx = (pickIdx + step + n) % n; renderPick();
+      skipCount++; pickIdx = (pickIdx + step + n) % n; renderPick(); animateView("pick");
     }
     if ($("nextBtn")) { $("nextBtn").onclick = function(){ move(1); }; $("prevBtn").onclick = function(){ move(-1); }; }
     if ($("acceptBtn")) $("acceptBtn").onclick = function(){
@@ -600,7 +648,7 @@
   }
 
   // ---------- 레시피북 ----------
-  var activeTag = null;
+  var activeTag = null, sumShown = "";
   function renderBook(){
     if (flag("savedV2") && !flag("feedbackSave") && !fbSaveDismissed && recipes.length && !$("fb-feedbackSave")) renderFeedback($("view-book"), FB_SAVE, $("q"));
     var q = $("q").value.trim().toLowerCase();
@@ -613,9 +661,11 @@
     var parts = [["유튜브",cnt.youtube,"c0"],["인스타",cnt.instagram,"c1"],["그 외",cnt.etc,"c2"]].filter(function(p){ return p[1] > 0; });
     $("bookSum").classList.toggle("hidden", !recipes.length);
     $("q").classList.toggle("hidden", !recipes.length);
-    $("bookSum").innerHTML = '<div class="sum-top"><b>'+recipes.length+'</b><span>개의 레시피가 쌓였어요</span></div>' +
-      '<div class="sum-bar">'+parts.map(function(p){ return '<i class="'+p[2]+'" style="flex:'+p[1]+'"></i>'; }).join("")+'</div>' +
+    var sumHtml = '<div class="sum-top"><b>'+recipes.length+'</b><span>개의 레시피가 쌓였어요</span></div>' +
+      '<div class="sum-bar">'+parts.map(function(p, i){ return '<i class="'+p[2]+'" style="flex:'+p[1]+';--i:'+i+'"></i>'; }).join("")+'</div>' +
       '<div class="sum-leg">'+parts.map(function(p){ return '<span><i class="'+p[2]+'"></i>'+p[0]+' '+p[1]+'</span>'; }).join("")+'</div>';
+    // 내용이 바뀔 때만 다시 그린다 (검색할 때마다 막대가 다시 움직이지 않게)
+    if (sumShown !== sumHtml) { $("bookSum").innerHTML = sumHtml; sumShown = sumHtml; }
     $("tagFilter").innerHTML = (tagNames.length ? '<button class="chip" aria-pressed="'+(!activeTag)+'" data-tag="">전체</button>' : '') +
       tagNames.map(function(t){ return '<button class="chip" aria-pressed="'+(t===activeTag)+'" data-tag="'+esc(t)+'">'+esc(t)+'</button>'; }).join("");
     $("tagFilter").querySelectorAll("button").forEach(function(b){ b.onclick = function(){ activeTag = (!b.dataset.tag || activeTag===b.dataset.tag) ? null : b.dataset.tag; renderBook(); }; });
@@ -654,7 +704,8 @@
         '<div class="dv-foot"><span class="meta">이 기기에만 저장돼 있어요</span><button class="btn ghost small danger" id="delBtn" type="button">삭제</button></div>' +
       '</div>';
     body.scrollTop = 0;
-    $("sheet").classList.add("open", "full");
+    openSheet(true);
+    enterEls(qa(".dv-body > .rv-reason, .dv-body > .rv-head, .dv-body > .rv-sub, .dv-body > .dv-actions, .dv-body > .rv-label, .dv-body > .rv-chips, .dv-body .step, .dv-body > p.rv-text, .dv-body > .rv-memo, .dv-body > .rv-empty, .dv-body > .ig-btn, .dv-body > .dv-foot", body));
     bindIg(body, r, from);
     if ($("openLink")) $("openLink").onclick = function(){ trackLink(r, from); };
     $("detailEdit").onclick = function(){ openEdit(r.id, from); };
@@ -687,7 +738,8 @@
       '</div>';
     $("e-title").value = r.title; $("e-tags").value = (r.tags||[]).join(", ");
     $("e-steps").value = r.steps || ""; $("e-memo").value = r.memo || "";
-    $("sheet").classList.remove("full"); $("sheet").classList.add("open");
+    openSheet(false);
+    enterEls(qa("#sheetBody > .sheet-title, #sheetBody > .stack > *"));
     $("e-save").onclick = function(){
       var had = hasContent(r), t = $("e-title").value.trim();
       if (t && t !== r.title) { r.title = t; r.autoTitle = false; }
@@ -718,6 +770,7 @@
     moreOpen = open; $("moreFields").classList.toggle("hidden", !open);
     $("moreToggle").setAttribute("aria-expanded", String(open));
     $("moreToggle").textContent = open ? "접기" : "재료, 조리 순서 적기 (선택)";
+    if (open) enterEls(qa("#moreFields > *"));
   }
   $("moreToggle").addEventListener("click", function(){ setMore(!moreOpen); if (moreOpen) track("more_fields_opened", {}); });
 
@@ -808,7 +861,9 @@
   }
   function renderPreview(){
     var pv = $("preview"), th = $("pvThumb"), ar = $("aiRow"), a = meta.ai;
+    var pvWas = pv.classList.contains("hidden"), capWas = $("capBox").classList.contains("hidden");
     $("capBox").classList.toggle("hidden", !meta.url || sourceOf(meta.url) === "youtube");
+    if (capWas && !$("capBox").classList.contains("hidden")) enterEls([$("capBox")]);
     if (!a) ar.className = "ai-row hidden";
     else {
       ar.className = "ai-row" + (a.state === "ok" ? "" : " wait");
@@ -818,7 +873,7 @@
     }
     if (!meta.url){ pv.classList.add("hidden"); return; }
     var label = SRC_LABEL[sourceOf(meta.url)] + " 레시피", hasImg = meta.state === "ok" && !!meta.thumb;
-    pv.classList.remove("hidden");
+    pv.classList.remove("hidden"); if (pvWas) enterEls([pv]);
     th.style.backgroundImage = ""; th.textContent = ""; th.classList.toggle("noimg", !hasImg);
     if (meta.state === "ok") {
       if (hasImg) {
